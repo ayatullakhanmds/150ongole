@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gallery - Ongole 150 Years</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header>
+        <div class="logo-container">
+            <img src="232618.jpg" alt="Ongole Logo" onerror="this.src='https://via.placeholder.com/75?text=150'">
+            <div class="logo-text">
+                <h1>ONGOLE CITY</h1>
+                <span>150 Years (1876 - 2026)</span>
+            </div>
+        </div>
+        <nav>
+            <a href="index.html" class="nav-link">Home</a>
+            <a href="timeline.html" class="nav-link">Timeline</a>
+            <a href="fighters.html" class="nav-link">Freedom Fighters</a>
+            <a href="gallery.html" class="nav-link active-nav">Gallery</a>
+            <a href="videos.html" class="nav-link">Videos</a>
+            <a href="events.html" class="nav-link">Events</a>
+            <a href="about.html" class="nav-link">About</a>
+            <button onclick="openModal()" style="color: var(--ongole-green); font-weight: 700; background:none; border:none; cursor:pointer;"><i class="fa-solid fa-lock"></i> Admin</button>
+        </nav>
+    </header>
+
+    <div id="adminDashboard">
+        <h2 style="text-align: center; color: var(--ongole-green); margin-bottom: 25px;">Sesquicentennial Admin Dashboard</h2>
+        <div class="admin-flex">
+            <div class="admin-box">
+                <h3><i class="fa-solid fa-cloud-arrow-up"></i> Upload Media (Photo/Video)</h3>
+                <input type="file" id="fileInput" accept="image/*,video/*" multiple>
+                <select id="uploadDayTag">
+                    <option value="Day 1">Day 1 Celebrations</option>
+                    <option value="Day 2">Day 2 Celebrations</option>
+                    <option value="Day 3">Day 3 Celebrations</option>
+                    <option value="Historical Archive">Historical Archive</option>
+                </select>
+                <button class="btn-primary" style="width:100%;" onclick="uploadFiles()">Upload Media</button>
+            </div>
+        </div>
+        <p id="adminStatus" style="text-align:center; margin-top:20px; font-weight:bold; color: var(--ongole-green);"></p>
+        <div style="text-align:center; margin-top: 20px;">
+            <button class="btn-danger" onclick="logout()">Exit Admin Dashboard</button>
+        </div>
+    </div>
+
+    <div class="container">
+        <h2 class="section-title">Day-Wise Media Gallery</h2>
+        <p class="section-subtitle">Browse memorable snapshots and media captured across landmark celebration events.</p>
+
+        <div class="filter-container">
+            <button class="filter-btn active" onclick="filterGallery('all', this)">All Media</button>
+            <button class="filter-btn" onclick="filterGallery('Day 1', this)">Day 1</button>
+            <button class="filter-btn" onclick="filterGallery('Day 2', this)">Day 2</button>
+            <button class="filter-btn" onclick="filterGallery('Day 3', this)">Day 3</button>
+            <button class="filter-btn" onclick="filterGallery('Historical Archive', this)">Archives</button>
+        </div>
+
+        <div class="gallery-grid" id="galleryContainer">
+            <div class="skeleton"></div>
+            <div class="skeleton"></div>
+            <div class="skeleton"></div>
+        </div>
+    </div>
+
+    <div id="loginModal" class="modal">
+        <div class="modal-content">
+            <h3 style="color: var(--ongole-green); margin-bottom: 20px;">Admin Authentication</h3>
+            <input type="text" id="username" placeholder="Username" style="width: 100%; padding: 12px; margin-bottom: 12px; border: 1px solid #cbd5e1; border-radius: 8px;">
+            <input type="password" id="password" placeholder="Password" style="width: 100%; padding: 12px; margin-bottom: 18px; border: 1px solid #cbd5e1; border-radius: 8px;">
+            <button class="btn-primary" style="width: 100%; margin-bottom: 10px;" onclick="login()">Sign In</button>
+            <p id="loginError" style="color: #ef4444; display: none; font-size: 13px; margin-top: 8px; font-weight: 600;">Invalid Credentials</p>
+            <button style="background: none; border: none; color: #64748b; margin-top: 10px; cursor: pointer; font-size: 0.9rem;" onclick="closeModal()">Cancel</button>
+        </div>
+    </div>
+
+    <footer>
+        <h3>Ongole Municipal Corporation</h3>
+        <p style="opacity: 0.8; font-size: 0.95rem;">150 Years of Governance, Heritage & Progress (1876 - 2026)</p>
+        <p style="font-size: 0.85rem; opacity: 0.6;">&copy; 2026 Ongole 150 Years Celebration Committee. All rights reserved.</p>
+    </footer>
+
+    <script>
+        const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbw_ErCzv1njDFvhW5yiOi4bZIJghwzMkZuTlyFjn_Tw628hnkuE1usz8tHmOgCJUZVc/exec";
+        
+        window.addEventListener('DOMContentLoaded', () => { fetchImages(); });
+
+        function openModal() { document.getElementById("loginModal").style.display = "block"; }
+        function closeModal() { document.getElementById("loginModal").style.display = "none"; }
+        
+        function login() {
+            if (document.getElementById("username").value.trim() === "admin" && document.getElementById("password").value === "ongole150") {
+                closeModal();
+                document.getElementById("adminDashboard").style.display = "block";
+            } else {
+                document.getElementById("loginError").style.display = "block";
+            }
+        }
+        function logout() { document.getElementById("adminDashboard").style.display = "none"; }
+
+        async function fetchImages() {
+            try {
+                const res = await fetch(`${GAS_WEB_APP_URL}?action=getImages`);
+                const items = await res.json();
+                const container = document.getElementById("galleryContainer");
+                container.innerHTML = "";
+
+                if (!items || items.length === 0) {
+                    container.innerHTML = "<p style='grid-column: 1/-1; text-align: center; color: #64748b;'>No media uploaded yet.</p>";
+                    return;
+                }
+
+                items.forEach(item => {
+                    const isVideo = item.mimeType && item.mimeType.includes("video");
+                    const dayTag = item.day || "Day 1";
+                    const card = document.createElement("div");
+                    card.className = "gallery-card";
+                    card.setAttribute("data-day", dayTag);
+
+                    if (isVideo) {
+                        card.innerHTML = `<span class="media-tag"><i class="fa-solid fa-video"></i> Video</span><video class="gallery-media" controls><source src="${item.url}" type="${item.mimeType}"></video><div class="gallery-info"><h4>${item.name}</h4><span>${dayTag}</span></div>`;
+                    } else {
+                        card.innerHTML = `<span class="media-tag">${dayTag}</span><img src="${item.url}" alt="${item.name}" class="gallery-media" loading="lazy"><div class="gallery-info"><h4>${item.name}</h4><span>Archive</span></div>`;
+                    }
+                    container.appendChild(card);
+                });
+            } catch (err) { console.error(err); }
+        }
+
+        function filterGallery(filter, btn) {
+            document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+            if(btn) btn.classList.add('active');
+            document.querySelectorAll('.gallery-card').forEach(card => {
+                card.style.display = (filter === 'all' || card.getAttribute("data-day") === filter) ? "block" : "none";
+            });
+        }
+
+        async function uploadFiles() {
+            const fileInput = document.getElementById("fileInput");
+            const dayTag = document.getElementById("uploadDayTag").value;
+            const statusEl = document.getElementById("adminStatus");
+            if (fileInput.files.length === 0) return alert("Select files first.");
+
+            statusEl.innerText = "Uploading...";
+            for (let file of fileInput.files) {
+                const reader = new FileReader();
+                reader.readAsDataURL(file);
+                await new Promise(resolve => {
+                    reader.onload = async () => {
+                        await fetch(GAS_WEB_APP_URL, {
+                            method: "POST",
+                            body: JSON.stringify({ action: "uploadMedia", fileName: file.name, mimeType: file.type, dayTag: dayTag, fileData: reader.result.split(",")[1] })
+                        });
+                        resolve();
+                    };
+                });
+            }
+            statusEl.innerText = "Upload complete!";
+            fileInput.value = "";
+            fetchImages();
+        }
+    </script>
+</body>
+</html>
